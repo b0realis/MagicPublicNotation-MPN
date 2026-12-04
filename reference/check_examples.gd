@@ -1,8 +1,9 @@
 extends SceneTree
-## The move list's acceptance test (mpn-move-list.md §9, the implementation
-## guide's "Acceptance" 1): each example record with a .txt beside it must
-## render to that .txt byte for byte. Prints one line per example and exits
-## 0 when every one matches, 1 otherwise.
+## The acceptance test (mpn-move-list.md §9, the implementation guide's
+## "Acceptance" 1 and 2): every example record must be valid, each one with
+## a .txt beside it must render to that .txt byte for byte, and every record
+## in mpn-examples/invalid/ must be refused. Prints one line per record and
+## exits 0 when all of them do as they should, 1 otherwise.
 ##
 ##   godot --headless --path reference --import
 ##   godot --headless --path reference -s check_examples.gd
@@ -16,13 +17,13 @@ func _initialize() -> void:
 		if not name.ends_with(".mpn"):
 			continue
 		var expected_path := examples.path_join(name.get_basename() + ".txt")
-		var document := MpnCodec.parse(FileAccess.get_file_as_string(examples.path_join(name)))
+		var document := MpnCodec.parse_bytes(FileAccess.get_file_as_bytes(examples.path_join(name)))
 		if String(document.get("error", "")) != "":
 			print("FAIL %s: not a valid record (%s)" % [name, document["error"]])
 			failed += 1
 			continue
 		if not FileAccess.file_exists(expected_path):
-			print("ok   %s: a valid record (no move list to compare)" % name)
+			print("ok   %s: a valid %s record (no move list to compare)" % [name, document["version"]])
 			continue
 		checked += 1
 		var got := MpnMoveList.text(document)
@@ -32,5 +33,17 @@ func _initialize() -> void:
 		else:
 			failed += 1
 			print("FAIL %s: the move list differs from %s" % [name, expected_path.get_file()])
-	print("%d move list(s) compared, %d failure(s)" % [checked, failed])
-	quit(1 if failed > 0 or checked == 0 else 0)
+	var invalid := examples.path_join("invalid")
+	var refused := 0
+	for name in DirAccess.get_files_at(invalid):
+		if not name.ends_with(".mpn"):
+			continue
+		var document := MpnCodec.parse_bytes(FileAccess.get_file_as_bytes(invalid.path_join(name)))
+		if String(document.get("error", "")) == "":
+			failed += 1
+			print("FAIL invalid/%s: accepted, but it is broken" % name)
+		else:
+			refused += 1
+			print("ok   invalid/%s: refused (%s)" % [name, document["error"]])
+	print("%d move list(s) compared, %d broken record(s) refused, %d failure(s)" % [checked, refused, failed])
+	quit(1 if failed > 0 or checked == 0 or refused == 0 else 0)

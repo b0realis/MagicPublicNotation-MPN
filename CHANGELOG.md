@@ -1,8 +1,52 @@
 # Changelog
 
 MPN versions are drafts while the major number is 0. A record names its
-version in its first header, `[Notation "MPN/0.1"]`; the identifier changes
-only when a change would make an existing reader misread a record.
+version in its first header, `[Notation "MPN/0.2"]`; the identifier changes
+whenever a change would make an existing reader misread a record (a new
+event, field or zone, or a new meaning for an old one). Only headers, which
+every reader may ignore, can be added within a version. A reader of a new
+version reads the older ones too, with their own meanings.
+
+## MPN 0.2 — draft, 4 December 2026
+
+What a 0.1 reader would misread, and so needs the new identifier:
+
+- **`leave` and `die` name the handle the card had in the zone it left**,
+  for every destination. A 0.1 writer could name the handle the card had
+  just been given in a public destination (stack to graveyard, battlefield
+  to exile).
+- **A stack row's `x` and `mode` are written only for a spell or ability that
+  has an X, or is modal.** In 0.1 a writer could write `0` for "none".
+- **At most 8,192 live public objects at once** (§10), so that a reader can
+  bound its memory.
+
+Reading: a 0.2 reader MUST read `MPN/0.1` records with 0.1's meanings and
+SHOULD name a version it does not implement when refusing it (§11). Handle
+suffixes up to 2^63−1 are stated plainly, so that readers accept all 19
+digits.
+
+Clarified for every version: cards that become public together (a revealed
+hand) are listed in a public order, never in the order they reached the
+hand; a library's top card shown face up gets a new handle after a shuffle;
+a Shahrazad sub-battle is not recorded, but may be marked with `comment`
+events (§1); `RulesOptions`, not `RulesProfile`, says which rules were played
+(§3); the conformance checklist gains rows for older versions, the live
+object limit and revealed hands.
+
+The move list ([`mpn-move-list.md`](mpn-move-list.md)) reads 0.1 and 0.2
+alike, and now defines byte for byte: names clipped to 64 characters and
+lists to 32 entries (`… +N`), the whole list to 4,000,000 characters, line
+breaks and direction controls cleaned, at least one space after the phase,
+a sourceless `cast` or `activate` told as `?`, whole numbers, `½-½` for a
+draw, the order of life lines, where a card that left play went, and the
+`⇥` fallback for zones without a mark. Real games render as before: the two
+0.1 examples are unchanged byte for byte.
+
+Examples: a recorded 0.2 game with its move list
+([`goblins-and-treefolk`](mpn-examples/goblins-and-treefolk.mpn)) and seven
+broken records under [`mpn-examples/invalid/`](mpn-examples/invalid/).
+The reference reader reads both versions and the acceptance script checks
+the broken records too.
 
 ## MPN 0.1 — draft, 21 October 2026
 

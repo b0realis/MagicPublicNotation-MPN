@@ -5,9 +5,9 @@ Copies of the first implementation's two portable pieces, from
 
 | File | What it does |
 |---|---|
-| [`mpn_codec.gd`](mpn_codec.gd) | `MpnCodec.parse(text)` reads and validates an MPN 0.1 record into `{headers, records, finished, error}` (`error` is `""` when the record is valid); `MpnCodec.state_at(records, index)` folds the `state` patches into the public table at any record. |
+| [`mpn_codec.gd`](mpn_codec.gd) | `MpnCodec.parse_bytes(bytes)` (strict UTF-8) or `MpnCodec.parse(text)` reads and validates an MPN 0.2 or 0.1 record into `{headers, records, finished, version, error}` (`error` is `""` when the record is valid, `version` its Notation); `MpnCodec.state_at(records, index)` folds the `state` patches into the public table at any record. |
 | [`mpn_move_list.gd`](mpn_move_list.gd) | `MpnMoveList.text(document)` renders a parsed record as the move list [`../mpn-move-list.md`](../mpn-move-list.md) defines. |
-| [`check_examples.gd`](check_examples.gd) | The acceptance test: every example in [`../mpn-examples/`](../mpn-examples/) must be a valid record, and each one with a `.txt` beside it must render to that text byte for byte. |
+| [`check_examples.gd`](check_examples.gd) | The acceptance test: every example in [`../mpn-examples/`](../mpn-examples/) must be a valid record, each one with a `.txt` beside it must render to that text byte for byte, and every record in [`../mpn-examples/invalid/`](../mpn-examples/invalid/) must be refused. |
 
 They need nothing but Godot 4 (developed on 4.7): no game engine, card
 database or art. The writer is part of the game's engine and is not copied
