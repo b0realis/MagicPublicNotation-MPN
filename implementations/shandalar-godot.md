@@ -25,18 +25,29 @@ At the end of a duel, choose **Export MPN** on the left of the
 win/loss popup's bottom row and save the `.mpn` file. **OK** is on the right and
 remains the main action. **Options → View past-played games** opens the
 history viewer on your newest recording; **Open MPN…** there opens a file kept
-elsewhere, and Escape (or B) closes the viewer back to Options. The viewer offers
-previous/next, first/last, a seek bar and automatic playback. Click a public
-card tile for its recorded rules text; **Info** shows the metadata. No card
-pack, card-art download or simulation is required to read an archive.
+elsewhere, and Escape (or B) closes the viewer back to Options. The viewer
+lists your recordings on the left and shows the chosen game on the familiar
+duel table on the right, with your installed skin and card art. Click a card
+for its recorded rules text in the Showcase; **Info** shows the metadata. No
+card pack, card-art download or simulation is required to read an archive.
 
-Choose **Watch duel** to see the recording on the familiar duel table, with
-your installed skin and card art. It shows recorded life, mana, public cards,
-tapped states, counters, damage, the spell chain and recorded block/target
-arrows. Hidden hands remain counts; their public cards can be inspected.
-There are previous/next-turn buttons, playback speed and a seek bar. Left/
-Right step, Space plays/pauses, Home/End jump, and **History** or Escape
-returns to the same point in the text view. Inspecting a pile pauses progress.
+The table shows recorded life, mana, public cards, tapped states, counters,
+damage, the spell chain and recorded block/target arrows, and it looks like
+the duel: each hand is the duel's hand window ("Bob (4)"), with any card the
+record shows in it face up beneath; the Situation Bar names the step or what
+happened; the Showcase shows the card that acted. While it plays, a cast card
+flies to the spell chain, a land to its place and a dying creature to its
+graveyard, the card that acted glows, damage floats over what it hit and a
+life total that changed flashes. During an attack the 1997 Combat window
+shows the attackers and blockers (read-only), with the Combat Bar in place of
+the Phase Bar. The duel's log opens with its Log button or the L key.
+Choose **Watch duel** to watch the same table full screen. There are
+previous/next-turn buttons, a seek bar and a speed box from .25× to 8× (the
+− and + keys slow down and speed up; the game remembers the speed). **By
+event**, on unless you turn it off, keeps a cast or combat damage on the
+table longer than a tap. Left/Right step, Space plays/pauses, Home/End jump,
+and **History** or Escape returns to Past Games at the same point.
+Inspecting a pile pauses progress.
 
 Choose **Move list** to read the game as a move list, as chess games are
 read: each turn under its player, one action a line under its phase (untap,
@@ -50,8 +61,8 @@ stays MPN: the move list is read from it, word for word as
 
 This is a read-only reconstruction, **not a playable resumed duel**. Detailed
 damage assignment, prevention shields, choices, effects and timing that were
-not recorded are omitted. Combat participants stay on the battlefield; the
-viewer does not invent a live combat decision window. Artwork and printed
+not recorded are omitted. The Combat window shows only the recorded
+attackers and blocks; it asks nothing. Artwork and printed
 mana costs may come from your current local catalogue, but recorded public
 state and rules text take precedence. Missing art/cards still have text.
 Unknown information is not filled in from a later observation.
@@ -59,9 +70,27 @@ Unknown information is not filled in from a later observation.
 Local duels also keep their recordings under `user://records`. The optional
 `records_folder` key in the `[options]` section of `settings.cfg` can point to
 another folder. Each duel has its own file; games in a local best-of match
-share a `Match` identifier and have separate `Game` numbers. This prototype
-exports **one duel at a time**, not a combined best-of-match container.
+(and in a Gauntlet round) share a `Match` identifier and have separate `Game`
+numbers.
+
+**A whole match.** Past Games lists a match as one row ("Alice vs Bob ·
+match 2–1") with its games beneath it. With the match row chosen, **Watch
+match** plays the games one after another, with a card between them ("Game 1
+to Alice · 1–0") and Game 1 2 3 buttons to jump between them, and **Export
+match…** saves the whole match as one **match file**: an ordinary `.zip` named for the
+day and the players (`2026-12-17-Alice vs Bob.zip`) that holds each game's
+record unchanged (`game-1.mpn`, `game-2.mpn`, …) and `match.txt`, every
+game's move list with the score at the top. Any zip tool opens it, and each
+`.mpn` inside is an ordinary record. **Open MPN…** opens a match file too
+(in the browser it is kept with your recordings as `import-….zip`). The game
+checks every file inside before showing anything and refuses a match file
+that holds anything unexpected: more than 16 files, a damaged game, or games
+of two different matches. A match file is never removed to make room; Delete
+and Delete all remove it. The [specification](../mpn-specification.md#match-bundles)
+describes the layout for other programs.
 Test hands and automated test/lab runs do not create player archives.
+A duel in which the Try out menu was used keeps none either: its recording is
+closed and removed at the first use, and its result window offers no Export MPN.
 The game keeps the newest 500 recordings, up to 64 MB: older ones are removed
 when a new recording starts, whole, never cut short; a file you imported or
 named yourself is never removed, and Past Games has **Delete** and **Delete all**.
@@ -154,7 +183,7 @@ enabled public set catalogue, not the unseen sets in someone's deck.
 
 ### The rules switches in `RulesOptions`
 
-This game writes all ten of its rules switches, each `true` or `false`. The
+This game writes all twelve of its rules switches, each `true` or `false`. The
 Options screen names them (Options › Rules); `true` is the answer named here.
 
 | Key | Options row | `true` means |
@@ -169,11 +198,14 @@ Options screen names them (Options › Rules); `true` is the answer named here.
 | `damage_effects_fixed_order` | Fixed order for damage effects | Several effects on the same damage apply in a fixed order; nobody is asked. |
 | `sacrifice_clauses_wait` | Forced sacrifices wait on the chain | A card that must go when its condition is met waits until the chain resolves. |
 | `modern_legend_rule` | Modern legend rule | A player with two legends of a name chooses which to keep. |
+| `delayed_effects_at_once` | End-of-turn effects happen at once | A card's "at end of combat" or "at the beginning of the end step" destruction, sacrifice, token or return happens as that step begins; nobody can answer it (false: a delayed trigger on the Spell Chain). |
+| `earthbind_always_grounds` | Earthbind always grounds its creature | Earthbind's creature loses flying for as long as it is enchanted, even flying it gains later. |
 
 `RulesProfile` is the Options preset's name, or `Custom`. A preset's
 switches can change between releases: since 0.70.20, "Modern rules, mana
 burn on" has `pool_empties_on_attack` on, and records made before it carry
-the same label with it off. Read the switches, not the label.
+the same label with it off. Records made before 2026-12-09 carry neither of
+the last two switches. Read the switches, not the label.
 
 ### The opening's rules
 
@@ -266,7 +298,7 @@ specific damage packet. Combat contains attacker handles and pairs in
 | `comment` | Human annotation, not authoritative state |
 
 Object events use `object`; acting seats use `player`. `attack` carries
-`objects`; `block` carries `attacker` and `blocker`. `damage` carries
+`objects`; `block` carries `attacker`, `blocker` and the blocking `player`; a band is told in a `comment`. `damage` carries
 `amount`, `source` and `target`. Source handles may be empty if no longer
 publicly identifiable. Exact payload fields are documented in the
 [implementer's specification](../mpn-specification.md#6-event-vocabulary);

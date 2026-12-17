@@ -7,6 +7,25 @@ event, field or zone, or a new meaning for an old one). Only headers, which
 every reader may ignore, can be added within a version. A reader of a new
 version reads the older ones too, with their own meanings.
 
+## MPN 0.2 — revised 17 December 2026
+
+No record changes meaning, so the identifier stays `MPN/0.2`:
+
+- **Combat pairs (§5).** A creature blocking several attackers, or a band
+  blocked through one member, appears in one pair per attacker it blocks;
+  only objects on the battlefield are listed as attackers or in a pair, and a
+  reader SHOULD show only those as fighting (earlier records may still list a
+  creature that died in the combat). A writer may tell a band in a `comment`.
+- **The games of a match (§3).** How `Match` and `Game` group records, and
+  **match bundles**: an ordinary ZIP of the match's records, unchanged, plus
+  an optional `match.txt`, with the checks a reader makes before trusting it.
+  A record still holds one game.
+- **The move list (revised).** A creature that died in combat is marked on
+  the attack or block line that names it, a death to first strike reads
+  `first strike †`, and an attacker's combat damage to a player is told on
+  its attack line. Outside combat nothing changes. Three examples'
+  expected move lists were re-rendered; the reference move list was updated.
+
 ## MPN 0.2 — draft, 4 December 2026
 
 What a 0.1 reader would misread, and so needs the new identifier:

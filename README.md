@@ -56,8 +56,8 @@ Turn 12 · Red Wizard
            [G] Giant Growth → Ironroot Treefolk
 Turn 13 · Green Wizard
   main 1   War Mammoth
-  combat   ⚔ Ironroot Treefolk ×2
-           Gray Ogre blocks Ironroot Treefolk; † Gray Ogre → R 5
+  combat   ⚔ Ironroot Treefolk ×2 → R 5
+           Gray Ogre blocks Ironroot Treefolk; † Gray Ogre
 Turn 14 · Red Wizard
   main 1   Mountain
            Disintegrate X=5 → Ironroot Treefolk ✕
