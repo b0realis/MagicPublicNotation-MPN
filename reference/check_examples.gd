@@ -2,7 +2,9 @@ extends SceneTree
 ## The acceptance test (mpn-move-list.md §9, the implementation guide's
 ## "Acceptance" 1 and 2): every example record must be valid, each one with
 ## a .txt beside it must render to that .txt byte for byte, and every record
-## in mpn-examples/invalid/ must be refused. Prints one line per record and
+## in mpn-examples/invalid/ must be refused. Since 18 December 2026 every
+## example must also pass the strict validator (mpn_validator.gd), and every
+## invalid one must fail it. Prints one line per record and
 ## exits 0 when all of them do as they should, 1 otherwise.
 ##
 ##   godot --headless --path reference --import
@@ -17,9 +19,16 @@ func _initialize() -> void:
 		if not name.ends_with(".mpn"):
 			continue
 		var expected_path := examples.path_join(name.get_basename() + ".txt")
-		var document := MpnCodec.parse_bytes(FileAccess.get_file_as_bytes(examples.path_join(name)))
+		var bytes := FileAccess.get_file_as_bytes(examples.path_join(name))
+		var document := MpnCodec.parse_bytes(bytes)
 		if String(document.get("error", "")) != "":
 			print("FAIL %s: not a valid record (%s)" % [name, document["error"]])
+			failed += 1
+			continue
+		var strict := MpnValidator.validate_bytes(bytes)
+		if not bool(strict["ok"]):
+			var first: Dictionary = (strict["problems"] as Array)[0] if not (strict["problems"] as Array).is_empty() else {}
+			print("FAIL %s: refused by the strict validator (line %s: %s)" % [name, first.get("line", "?"), first.get("reason", "")])
 			failed += 1
 			continue
 		if not FileAccess.file_exists(expected_path):
@@ -38,7 +47,12 @@ func _initialize() -> void:
 	for name in DirAccess.get_files_at(invalid):
 		if not name.ends_with(".mpn"):
 			continue
-		var document := MpnCodec.parse_bytes(FileAccess.get_file_as_bytes(invalid.path_join(name)))
+		var bytes := FileAccess.get_file_as_bytes(invalid.path_join(name))
+		var document := MpnCodec.parse_bytes(bytes)
+		if bool(MpnValidator.validate_bytes(bytes)["ok"]):
+			failed += 1
+			print("FAIL invalid/%s: the strict validator accepts it, but it is broken" % name)
+			continue
 		if String(document.get("error", "")) == "":
 			failed += 1
 			print("FAIL invalid/%s: accepted, but it is broken" % name)

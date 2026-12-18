@@ -7,6 +7,27 @@ event, field or zone, or a new meaning for an old one). Only headers, which
 every reader may ignore, can be added within a version. A reader of a new
 version reads the older ones too, with their own meanings.
 
+## MPN 0.2 — revised 18 December 2026
+
+No record changes meaning, so the identifier stays `MPN/0.2`:
+
+- **A recording cut off by a crash (§10).** How a reader recovers one: never
+  silently, only as an explicit step that keeps every whole line up to the
+  last one that reads, writes another file and marks where it was cut, with
+  a `close` and never an invented `result`.
+- **The conformance checklist and the reference's gaps (§12, §13).** The
+  reference implementation now has a strict validator beside its reader,
+  [`reference/mpn_validator.gd`](reference/mpn_validator.gd): it closes every
+  leniency §13 listed (duplicate keys, serials, spacing, timestamps,
+  annotation and optional fields, counters, negative marked damage, handle
+  lifetimes, repeated `removed` entries and stack handles, a leading
+  byte-order mark) and keeps every limit the reader keeps, so a record it
+  calls valid is one the reader opens. It reports every problem with its
+  line, and warns where the draft says SHOULD.
+- **The acceptance test** ([`reference/check_examples.gd`](reference/check_examples.gd))
+  also holds every example to the strict validator, and every invalid one
+  must fail it.
+
 ## MPN 0.2 — revised 17 December 2026
 
 No record changes meaning, so the identifier stays `MPN/0.2`:
