@@ -7,6 +7,32 @@ event, field or zone, or a new meaning for an old one). Only headers, which
 every reader may ignore, can be added within a version. A reader of a new
 version reads the older ones too, with their own meanings.
 
+## MPN 0.3 — revised 22 December 2026
+
+No record changes meaning, so the identifier stays `MPN/0.3`. The move list
+is told differently in three cases; the example records and their move lists
+are unchanged:
+
+- **The entry resolving** (move list §3, §6, §7). When a state's stack is the
+  stack before it without its top entry, that entry is resolving. A card
+  leaving play meanwhile (†, ✕, ↩, ↧, ⇥) and a damage with no source are
+  told on that entry's own line — the spell's or the ability's — and no
+  longer on whatever line came last (`City of Brass deals 1; † Savannah
+  Lions`). Combat keeps its own rules. The rule reads the stack, so `MPN/0.1`
+  and `MPN/0.2` records are told the same way.
+- **Lives in order** (move list §7). A life told on an earlier line never
+  stands above a later line of the same player; it then has a line of its
+  own.
+- **A player's counters** (move list §8). The kinds one state changes for one
+  player are one line, `W experience 1, poison 3`, at most 32 kinds and then
+  `… +n`, so a record with thousands of kinds is told in bounded time.
+
+The reference implementation (§13 of the specification): its recorder names a
+resolving spell as its damage's `source`, by the handle the spell had on the
+stack (before, that `source` was `""`); its reader refuses a seat in
+`attached_to` in an `MPN/0.1` or `MPN/0.2` record; its strict validator warns
+of a fighter that phases out after its combat was written.
+
 ## MPN 0.3 — draft, 22 December 2026
 
 From [issue #1](https://github.com/b0realis/MagicPublicNotation-MPN/issues/1).
