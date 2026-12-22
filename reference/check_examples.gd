@@ -1,5 +1,5 @@
 extends SceneTree
-## The acceptance test (mpn-move-list.md §9, the implementation guide's
+## The acceptance test (mpn-move-list.md §11, the implementation guide's
 ## "Acceptance" 1 and 2): every example record must be valid, each one with
 ## a .txt beside it must render to that .txt byte for byte, and every record
 ## in mpn-examples/invalid/ must be refused. Since 18 December 2026 every

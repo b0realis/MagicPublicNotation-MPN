@@ -1,11 +1,77 @@
 # Changelog
 
 MPN versions are drafts while the major number is 0. A record names its
-version in its first header, `[Notation "MPN/0.2"]`; the identifier changes
+version in its first header, `[Notation "MPN/0.3"]`; the identifier changes
 whenever a change would make an existing reader misread a record (a new
 event, field or zone, or a new meaning for an old one). Only headers, which
 every reader may ignore, can be added within a version. A reader of a new
 version reads the older ones too, with their own meanings.
+
+## MPN 0.3 — draft, 22 December 2026
+
+From [issue #1](https://github.com/b0realis/MagicPublicNotation-MPN/issues/1).
+The format now states its aim: **from the headers and the records through
+serial N alone, with no rules engine, a reader reconstructs everything a
+neutral observer could see at that point** (§1). What a 0.2 reader would
+misread, and so needs the new identifier:
+
+- **A card can be followed across public zones: `was`** (§4). Each zone
+  change still makes a new handle; the new object's row may name the handle
+  the same card had before. Only when the move was public from end to end:
+  never into or out of a hand or a library, never for a token or a copy,
+  never to or from a masked face-down card. A new subsection says what the
+  record keeps when a card goes from public to private and back: a fresh
+  handle each time, and no link.
+- **Ordered zones: `order`** (§5). Within one owner's pile in one zone,
+  ascending `order` is bottom to top; unique, gaps allowed, the whole pile or
+  none of it. A graveyard above all.
+- **Phasing is a status, not a zone** (§5): a phased-out permanent stays a
+  `battlefield` row with `phased_out: true` and keeps its handle. The zone
+  `phased_out` is gone.
+- **The command zone**: the zone `command` (§5).
+- **An attachment to a player**: `attached_to` takes `P1` or `P2` as well as
+  an object handle (§5).
+- **A player's counters**: the required `counters`, an object of counts for
+  poison, energy, experience and any other kind (§5). The field `poison` is
+  gone.
+- **Every life change has its record**: the new event `life` — `player`,
+  `change` and a `cause` of `gain`, `loss` or `payment` — for life gained,
+  lost or paid other than by `damage` or `mana_burn` (§6).
+
+The move list ([`mpn-move-list.md`](mpn-move-list.md)) tells which card,
+when, and every life change:
+
+- **Which card: handles** (§5). A card a line points at carries its handle in
+  square brackets, `Ironroot Treefolk [o24]`, exactly when its name alone
+  would not say which: another card of that name is in the same zone at that
+  moment and the same list does not name them all. `⚔ Goblin ×3` stays when
+  all three Goblins attack. The line a card arrived on tells its handle when
+  a later line does, so a reader can follow it.
+- **Steps** (§9). Each line stands under the step it happened in: `combat`
+  (the beginning of combat), `attack`, `block`, `strike` (first-strike
+  damage), `damage`, `cmbt end`; `end` and `cleanup` apart. Steps in which
+  nothing is told are left out, as before.
+- **Lives** (§7). A payment reads `pays 2 → W 18`; a gain or a loss keeps its
+  line (`W +4 → 24`); totals still come from the states.
+- **Also told** (§8): a permanent phasing out and in, and a player's counters
+  after they changed (`B poison 3`); a counterspell's target; an Aura put on
+  a player.
+
+Reading older records (§11 of the specification): a 0.3 reader reads
+`MPN/0.1` and `MPN/0.2` with their own meanings and brings their states to
+0.3's shape as it reads — `zone: "phased_out"` is the battlefield with
+`phased_out: true`, `poison: n` is `counters: {"poison": n}` (§9). Each
+record is held to its own version: a 0.3 record with `poison`, or a 0.2
+record with `was`, is an error.
+
+The reference implementation writes `MPN/0.3`, reads all three versions,
+and its strict validator checks every new rule; its tests compare the fold of
+whole recorded games, at many serials, with the engine's own public table.
+Examples: a recorded `MPN/0.3` duel (`treefolk-and-raiders`: two Ironroot
+Treefolk in play and two spells aimed at one of them), four hand-written
+records for the command zone, an Aura on a player, a player's counters and
+phasing, each with its move list, and six new invalid records. The older
+example records are unchanged; their move lists are rendered anew.
 
 ## MPN 0.2 — revised 18 December 2026
 
